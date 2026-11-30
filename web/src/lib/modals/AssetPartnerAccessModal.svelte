@@ -65,7 +65,7 @@
               onCheckedChange={(checked) => handleToggle(partner, checked)}
             />
             <UserAvatar user={partner} size="sm" />
-            <Label for="partner-access-{partner.id}" label={partner.name} />
+            <Label for="partner-access-{partner.id}" label={partner.name ?? partner.email} />
           </div>
         {/each}
       {/if}

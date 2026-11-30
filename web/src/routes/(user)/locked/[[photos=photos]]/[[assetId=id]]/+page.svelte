@@ -7,13 +7,10 @@
   import ButtonContextMenu from '#lib/components/shared-components/context-menu/ButtonContextMenu.svelte';
   import AssetSelectControlBar from '#lib/components/timeline/AssetSelectControlBar.svelte';
   import Timeline from '#lib/components/timeline/Timeline.svelte';
-  import ChangeDate from '#lib/components/timeline/actions/ChangeDateAction.svelte';
-  import ChangeLocation from '#lib/components/timeline/actions/ChangeLocationAction.svelte';
-  import DeleteAssets from '#lib/components/timeline/actions/DeleteAssetsAction.svelte';
+  import DeleteAssetsAction from '#lib/components/timeline/actions/DeleteAssetsAction.svelte';
   import DownloadAction from '#lib/components/timeline/actions/DownloadAction.svelte';
-  import SelectAllAssets from '#lib/components/timeline/actions/SelectAllAction.svelte';
+  import SelectAllAction from '#lib/components/timeline/actions/SelectAllAction.svelte';
   import SetVisibilityAction from '#lib/components/timeline/actions/SetVisibilityAction.svelte';
-  import { AssetAction } from '#lib/constants.ts';
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { TimelineManager } from '#lib/managers/timeline-manager/timeline-manager.svelte.ts';
   import { Route } from '#lib/route.ts';
@@ -34,15 +31,6 @@
 
   let timelineManager = $state<TimelineManager>() as TimelineManager;
   const options = { visibility: AssetVisibility.Locked, withPartners: true };
-
-  const handleEscape = () => {
-    if (!assetMultiSelectManager.selectionActive) {
-      return;
-    }
-
-    assetMultiSelectManager.clear();
-    return;
-  };
 
   const handleMoveOffLockedFolder = (assetIds: string[]) => {
     assetMultiSelectManager.clear();
@@ -68,14 +56,7 @@
     <LockedFolderTabs active="photos" />
   {/snippet}
 
-  <Timeline
-    enableRouting={true}
-    bind:timelineManager
-    {options}
-    assetInteraction={assetMultiSelectManager}
-    onEscape={handleEscape}
-    removeAction={AssetAction.SET_VISIBILITY_TIMELINE}
-  >
+  <Timeline enableRouting={true} bind:timelineManager {options} assetInteraction={assetMultiSelectManager}>
     {#snippet empty()}
       <EmptyPlaceholder text={$t('no_locked_photos_message')} title={$t('nothing_here_yet')} class="mx-auto mt-10" />
     {/snippet}
@@ -86,7 +67,7 @@
 {#if assetMultiSelectManager.selectionActive}
   <AssetSelectControlBar>
     {const Actions = $derived(getAssetBulkActions($t))}
-    <SelectAllAssets withText {timelineManager} assetInteraction={assetMultiSelectManager} />
+    <SelectAllAction withText {timelineManager} assetInteraction={assetMultiSelectManager} />
     {#if assetMultiSelectManager.isAllUserOwned}
       <ActionButton action={Actions.CreateSharedLink} />
       <ActionButton action={Actions.AddToAlbum} />
@@ -96,9 +77,9 @@
       <DownloadAction menuItem />
       {#if assetMultiSelectManager.isAllUserOwned}
         <ActionMenuItem action={Actions.ShowToPartners} />
-        <ChangeDate menuItem />
-        <ChangeLocation menuItem />
-        <DeleteAssets menuItem force onAssetDelete={(assetIds) => timelineManager.removeAssets(assetIds)} />
+        <ActionMenuItem action={Actions.ChangeDate} />
+        <ActionMenuItem action={Actions.ChangeLocation} />
+        <DeleteAssetsAction menuItem force onAssetDelete={(assetIds) => timelineManager.removeAssets(assetIds)} />
       {/if}
     </ButtonContextMenu>
   </AssetSelectControlBar>
