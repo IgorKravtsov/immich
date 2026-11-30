@@ -110,6 +110,34 @@ test('restores the selected assets', async ({ data, router, render, settle, api,
   await expect.element(app.trash.restoreAllButton).not.toBeInTheDocument();
 });
 
+test('permanently deletes the selected assets after confirmation', async ({
+  data,
+  router,
+  render,
+  settle,
+  api,
+  app,
+}) => {
+  data.setAuthStatus({ pinCode: true, isElevated: true });
+  const [asset] = data.addTimeline({ years: 1 });
+  data.deleteAssets([asset.id]);
+  await router.goto(Route.trash());
+  await render(Page, load);
+  await expect.element(app.trash.restoreAllButton).toBeVisible();
+  await app.gallery.selectAll();
+
+  await app.trash.permanentlyDeleteButton.click();
+  await app.cancelButton.click();
+  await settle();
+  expect(api.deleteAssets).not.toHaveBeenCalled();
+
+  await app.trash.permanentlyDeleteButton.click();
+  await app.dialogButton('delete').click();
+  await settle();
+
+  expect(api.deleteAssets).toHaveBeenCalledWith({ body: { ids: [asset.id], force: true } });
+});
+
 test('finishes restoring when the selection ends mid-request', async ({ data, router, render, settle, api, app }) => {
   data.setAuthStatus({ pinCode: true, isElevated: true });
   const [asset] = data.addTimeline({ years: 1 });
@@ -147,4 +175,40 @@ test('locks the session and leaves the trash', async ({ data, router, render, se
 
   expect(api.lockAuthSession).toHaveBeenCalled();
   expect(router.url.pathname).toBe(Route.photos());
+});
+
+test('shows the empty placeholder while the trash is empty', async ({ data, router, render, settle, app }) => {
+  data.setAuthStatus({ pinCode: true, isElevated: true });
+  await router.goto(Route.trash());
+  await render(Page, load);
+  await settle();
+
+  await expect.element(app.trash.emptyPlaceholder).toBeVisible();
+});
+
+test('redirects to photos when the trash is disabled', async ({ data, router, render, settle, app }) => {
+  data.setAuthStatus({ pinCode: true, isElevated: true });
+  data.userConfig.trash.enabled = false;
+  await router.goto(Route.trash());
+
+  await render(Page, load);
+  await settle();
+
+  expect(router.url.pathname).toBe(Route.photos());
+  await expect.element(app.trash.emptyPlaceholder).not.toBeInTheDocument();
+});
+
+test('hides the trash actions while assets are selected', async ({ data, router, render, app }) => {
+  data.setAuthStatus({ pinCode: true, isElevated: true });
+  const [asset] = data.addTimeline({ years: 1 });
+  data.deleteAssets([asset.id]);
+  await router.goto(Route.trash());
+  await render(Page, load);
+  await expect.element(app.trash.restoreAllButton).toBeVisible();
+
+  await app.gallery.selectAll();
+
+  await expect.element(app.trash.restoreSelectedButton).toBeVisible();
+  await expect.element(app.trash.restoreAllButton).not.toBeInTheDocument();
+  await expect.element(app.trash.emptyTrashButton).not.toBeInTheDocument();
 });

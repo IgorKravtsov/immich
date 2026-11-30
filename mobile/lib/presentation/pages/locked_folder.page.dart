@@ -61,7 +61,6 @@ class _LockedFolderPageState extends ConsumerState<LockedFolderPage> {
           LockedFolderTab.photos => Timeline(
             appBar: MesmerizingSliverAppBar(title: context.t.locked_folder),
             topSliverWidget: lockedAlbumsSupported ? SliverToBoxAdapter(child: tabBar) : null,
-            topSliverWidgetHeight: lockedAlbumsSupported ? _LockedFolderTabBar.height : null,
             bottomSheet: const LockedFolderBottomSheet(),
           ),
           LockedFolderTab.albums => _LockedAlbumsView(tabBar: tabBar),
